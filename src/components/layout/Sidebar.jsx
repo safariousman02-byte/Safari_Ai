@@ -1,6 +1,6 @@
 import {
   Search, MessageSquarePlus, Image, Video, Code2, LayoutGrid,
-  FolderKanban, Sparkles, ArrowUpCircle, PanelLeftClose
+  FolderKanban, Sparkles, ArrowUpCircle, PanelLeftClose, ArrowRight
 } from 'lucide-react';
 
 const features = [
@@ -17,6 +17,15 @@ const chats = [
   'Shuriken Notification Message',
   'Image Concept Creation',
   'Design Enhancement Guide',
+];
+
+// Replace the old chats array with objects:
+const recentChats = [
+  { title: "The Future of AI", time: "Today" },
+  { title: "Brainstorming Ideas", time: "Today" },
+  { title: "Python Code Help", time: "Yesterday" },
+  { title: "Design a Website", time: "Yesterday" },
+  { title: "Workout Plan", time: "2 days ago" },
 ];
 
 export default function Sidebar({ isOpen, onToggle }) {
@@ -72,33 +81,40 @@ export default function Sidebar({ isOpen, onToggle }) {
           </nav>
         </div>
 
-        {/* Your Chats */}
-        <div className="flex-1 overflow-y-auto mb-4">
-          <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-2 px-2">Your Chats</p>
-          <div className="space-y-1">
-            {chats.map((chat) => (
-              <button
-                key={chat}
-                className="w-full text-left px-2 py-1.5 rounded-lg text-xs text-slate-400 hover:bg-white/5 hover:text-white truncate transition"
-              >
-                {chat}
-              </button>
-            ))}
-          </div>
-        </div>
+        {/* Recent Chats */}
+<div className="flex-1 min-h-0 flex flex-col mb-3">
+  <div className="flex items-center justify-between mb-2 px-2">
+    <p className="text-[11px] font-medium text-slate-400 tracking-wide">
+      Recent Chats
+    </p>
+    <Sparkles className="w-3.5 h-3.5 text-slate-400" />
+  </div>
 
-        {/* Upgrade Card */}
-        <div className="rounded-2xl bg-gradient-to-b from-white/10 to-white/[0.02] border border-white/10 p-3">
-          <div className="w-8 h-8 rounded-full bg-cyan-400/20 flex items-center justify-center mb-2">
-            <ArrowUpCircle className="w-4 h-4 text-cyan-400" />
-          </div>
-          <p className="text-xs font-semibold text-white">Upgrade to Pro</p>
-          <p className="text-[10px] text-slate-400 mt-1">Get more tools, faster AI and unlimited features</p>
-          <p className="text-sm font-bold text-white mt-2">$49 <span className="text-[10px] font-normal text-slate-400">/month</span></p>
-          <button className="mt-2 w-full py-1.5 rounded-lg bg-white text-black text-xs font-semibold hover:bg-slate-200 transition">
-            Upgrade Now
-          </button>
-        </div>
+  <div className="flex-1 overflow-y-auto space-y-2.5 pr-1">
+    {recentChats.map((chat) => (
+      <button
+        key={chat.title}
+        className="w-full text-left px-2 py-1 rounded-lg hover:bg-white/5 group transition"
+      >
+        <p className="text-xs text-slate-200 group-hover:text-white truncate">
+          {chat.title}
+        </p>
+        <p className="text-[10px] text-slate-500 mt-0.5">
+          {chat.time}
+        </p>
+      </button>
+    ))}
+  </div>
+
+  </div>
+
+
+        {/* View all chats button */}
+  <button className="mt-2 w-full flex items-center justify-between px-3 py-2 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] text-xs text-slate-300 transition">
+    <span>View all chats</span>
+    <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+  </button>
+
       </div>
     </aside>
   );

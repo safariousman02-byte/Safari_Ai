@@ -15,11 +15,12 @@ export default function Topbar({ isSidebarOpen, onToggleSidebar }) {
           </button>
         )}
 
-        <button className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs text-slate-300 hover:bg-white/10">
-          <span className="w-2 h-2 rounded-full bg-cyan-400" />
-          Safari v4.2
-          <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-        </button>
+        <button className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-white/5 text-xs tracking-tight text-slate-300 transition">
+  <span className="font-medium text-white">Safari</span>
+  <span className="text-slate-500 font-mono text-[10px]">v4.2</span>
+  <ChevronDown className="w-3 h-3 text-slate-500" />
+</button>
+
       </div>
 
       {/* right side unchanged */}
