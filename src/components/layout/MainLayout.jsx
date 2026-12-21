@@ -1,10 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
 import { useChat } from "../../hooks/useChat";
 import {
   Sparkles, Plus, Wrench, Brain, Mic, ArrowUp, ArrowUpRight,
-  Image, Video, Code2, Loader2, PanelLeftOpen,
+  Image, Video, Code2, Loader2,
 } from "lucide-react";
 
 const tools = [
@@ -15,7 +15,20 @@ const tools = [
 
 export default function MainLayout() {
   const [input, setInput] = useState("");
-  const { messages, isLoading, error, sendMessage } = useChat();
+  const inputRef = useRef(null);
+
+  const {
+    chats,
+    activeChatId,
+    messages,
+    isLoading,
+    error,
+    sendMessage,
+    startNewChat,
+    selectChat,
+  } = useChat();
+
+  
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
     const saved = localStorage.getItem("safari-sidebar-open");
@@ -35,27 +48,41 @@ export default function MainLayout() {
     setInput("");
   };
 
+  // New Chat: reset active chat, clear input, focus input
+  const handleNewChat = () => {
+  startNewChat();
+  setInput("");
+  setTimeout(() => inputRef.current?.focus(), 0);
+};
+
+
+
   return (
     <div className="flex h-screen w-screen bg-[#070a0f] text-white overflow-hidden p-2">
-      
       <div className="flex w-full h-full rounded-2xl overflow-hidden border border-white/10 bg-[#0b0f14] shadow-2xl">
-        <Sidebar isOpen={isSidebarOpen} onToggle={toggleSidebar} />
-        
+        <Sidebar
+          isOpen={isSidebarOpen}
+          onToggle={toggleSidebar}
+          chats={chats}
+          activeChatId={activeChatId}
+          onSelectChat={selectChat}
+          onNewChat={handleNewChat}
+        />
 
         <main className="flex-1 min-w-0 flex flex-col relative bg-gradient-to-b from-[#101923] via-[#0b0f14] to-[#0b0f14]">
           <Topbar isSidebarOpen={isSidebarOpen} onToggleSidebar={toggleSidebar} />
 
-          <div className="flex-1 flex flex-col items-center justify-center px-8 max-w-4xl mx-auto w-full overflow-y-auto">
+          <div className="flex-1 flex flex-col items-center justify-start px-8 max-w-4xl mx-auto w-full overflow-y-auto">
             {messages.length === 0 ? (
-              <>
+              <div className="flex flex-col items-center my-auto mb-8">
                 <div className="w-14 h-14 rounded-full bg-gradient-to-tr from-cyan-400 via-blue-500 to-emerald-400 shadow-[0_0_40px_rgba(34,211,238,0.5)] mb-4" />
                 <p className="text-xs tracking-[0.25em] text-slate-400 uppercase mb-2">
                   Welcome Back
                 </p>
-                <h1 className="text-2xl md:text-3xl font-semibold text-white mb-8">
+                <h1 className="text-2xl md:text-3xl font-semibold text-white">
                   Bring your ideas to life today
                 </h1>
-              </>
+              </div>
             ) : (
               <div className="w-full space-y-4 py-6">
                 {messages.map((m, i) => (
@@ -88,8 +115,9 @@ export default function MainLayout() {
               className="w-full rounded-2xl bg-white/[0.03] border border-white/10 p-4 backdrop-blur-md mb-6 sticky bottom-6"
             >
               <div className="flex items-center gap-2 text-slate-400 mb-6">
-                <Sparkles className="w-4 h-4 text-cyan-400" />
+                <Sparkles className="w-4 h-4 text-cyan-400 shrink-0" />
                 <input
+                  ref={inputRef}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Ask me anything..."
@@ -126,25 +154,7 @@ export default function MainLayout() {
               </div>
             </form>
 
-            {messages.length === 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
-                {tools.map(({ title, desc, icon: Icon }) => (
-                  <div
-                    key={title}
-                    className="group p-4 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-cyan-400/30 hover:bg-white/[0.05] transition cursor-pointer relative"
-                  >
-                    <div className="flex items-center justify-between mb-6">
-                      <div className="p-2 rounded-lg bg-white/5">
-                        <Icon className="w-4 h-4 text-slate-300" />
-                      </div>
-                      <ArrowUpRight className="w-4 h-4 text-slate-500 group-hover:text-cyan-400 transition" />
-                    </div>
-                    <h3 className="text-sm font-semibold text-white mb-1">{title}</h3>
-                    <p className="text-xs text-slate-400 leading-relaxed">{desc}</p>
-                  </div>
-                ))}
-              </div>
-            )}
+            
           </div>
         </main>
       </div>
