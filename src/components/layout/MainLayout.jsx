@@ -14,6 +14,15 @@ const tools = [
   { title: "Dev Assistant", desc: "Accelerate development with intelligent assistance.", icon: Code2 },
 ];
 
+// Array of rotating welcome texts
+const welcomeTexts = [
+  "Hi. What can I do for you?",
+  "What shall we create today?",
+  "What's on your mind?",
+  "Bring your ideas to life.",
+  "Ready to explore?",
+];
+
 export default function MainLayout() {
   const [input, setInput] = useState("");
   const inputRef = useRef(null);
@@ -22,6 +31,20 @@ export default function MainLayout() {
     chats, activeChatId, messages, isLoading, error,
     sendMessage, startNewChat, selectChat,
   } = useChat();
+
+  // Pick a random welcome phrase on load
+  const [welcomeText, setWelcomeText] = useState(
+    () => welcomeTexts[Math.floor(Math.random() * welcomeTexts.length)]
+  );
+
+  // Function to pick a new phrase (avoids repeating the current one)
+  const pickNewWelcomeText = () => {
+    let next = welcomeText;
+    while (next === welcomeText) {
+      next = welcomeTexts[Math.floor(Math.random() * welcomeTexts.length)];
+    }
+    setWelcomeText(next);
+  };
 
   // Persist sidebar open state
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
@@ -43,10 +66,11 @@ export default function MainLayout() {
     setInput("");
   };
 
-  // Start fresh chat
+  // Start fresh chat + rotate welcome text
   const handleNewChat = () => {
     startNewChat();
     setInput("");
+    pickNewWelcomeText(); // <-- new phrase every time
     setTimeout(() => inputRef.current?.focus(), 0);
   };
 
@@ -76,20 +100,22 @@ export default function MainLayout() {
             {/* Scrollable central column with custom styled scrollbar */}
 <div className="flex-1 flex flex-col items-center justify-start px-8 max-w-4xl mx-auto w-full overflow-y-auto main-scrollbar">
               {messages.length === 0 ? (
+                
                 /* Welcome Hero */
-                <div className="flex flex-col items-center my-auto mb-8">
-                  <img
-                    src="/public/Gemini_Generated_Image.png"
-                    alt="Safari Logo"
-                    className="w-16 h-16 object-contain mb-4 drop-shadow-[0_0_25px_rgba(245,158,11,0.45)]"
-                  />
-                  <p className="text-2xs font-semibold tracking-[0.25em] text-amber-300/80 uppercase mb-2">
-                    Welcome Back
-                  </p>
-                  <h1 className="text-2xl md:text-3xl font-semibold text-white">
-                    Bring your ideas to life today
-                  </h1>
-                </div>
+                <div className="flex flex-col items-center my-auto mb-10 text-center">
+  <img
+    src="/Gemini_Generated_Image.png"
+    alt="Safari Logo"
+    className="w-20 h-20 object-contain mb-5 drop-shadow-[0_0_30px_rgba(245,158,11,0.55)]"
+  />
+
+  {/* Rotating single hero text */}
+  <h1 className="text-3xl md:text-5xl font-bold text-white tracking-tight max-w-3xl">
+    {welcomeText}
+  </h1>
+</div>
+
+
               ) : (
                 /* Chat Messages */
                 <div className="w-full space-y-4 py-6">
@@ -166,25 +192,7 @@ export default function MainLayout() {
               </div>
 
               {/* Feature Cards */}
-              {messages.length === 0 && (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full mb-4">
-                  {tools.map(({ title, desc, icon: Icon }) => (
-                    <div
-                      key={title}
-                      className="group p-4 rounded-2xl bg-[#0b0a09]/80 border border-white/10 hover:border-amber-500/40 hover:bg-[#16110b]/90 transition cursor-pointer relative backdrop-blur-md"
-                    >
-                      <div className="flex items-center justify-between mb-6">
-                        <div className="p-2 rounded-lg bg-amber-500/10">
-                          <Icon className="w-4 h-4 text-amber-400" />
-                        </div>
-                        <ArrowUpRight className="w-4 h-4 text-slate-500 group-hover:text-amber-400 transition" />
-                      </div>
-                      <h3 className="text-sm font-semibold text-white mb-1">{title}</h3>
-                      <p className="text-xs text-slate-400 leading-relaxed">{desc}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
+              
             </div>
           </div>
         </main>

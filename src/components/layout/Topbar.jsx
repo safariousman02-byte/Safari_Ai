@@ -21,22 +21,13 @@ export default function Topbar({
         )}
 
         {/* Model selector pill */}
-        <button
-          type="button"
-          className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg
-            bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition"
-        >
+        
           <img
-            src="/lion-logo.png"
+            src="/public/Gemini_Generated_Image.png"
             alt="Safari"
-            className="w-4 h-4 object-contain"
+            className="w-12 h-12 object-contain"
           />
-          <span className="text-xs font-medium text-white tracking-tight">
-            Safari
-          </span>
-          <span className="text-[10px] font-mono text-slate-400">v4.2</span>
-          <ChevronDown className="w-3 h-3 text-slate-400" />
-        </button>
+          
       </div>
 
       {/* ================= RIGHT: New Chat + Bell + Avatar ================= */}
