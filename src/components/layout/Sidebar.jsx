@@ -1,6 +1,7 @@
 import {
   Search, MessageSquarePlus, Image, Video, Code2, LayoutGrid,
-  FolderKanban, Sparkles, ArrowUpCircle, PanelLeftClose, ArrowRight
+  FolderKanban, Sparkles, ArrowUpCircle, PanelLeftClose, ArrowRight,
+  ListTree
 } from 'lucide-react';
 
 const features = [
@@ -87,10 +88,10 @@ export default function Sidebar({ isOpen, onToggle }) {
     <p className="text-[11px] font-medium text-slate-400 tracking-wide">
       Recent Chats
     </p>
-    <Sparkles className="w-3.5 h-3.5 text-slate-400" />
+    <ListTree className="w-3.5 h-3.5 text-slate-400" />
   </div>
 
-  <div className="flex-1 overflow-y-auto space-y-2.5 pr-1">
+  <div className="flex-1 overflow-y-auto space-y-2.5 pr-1 custom-scrollbar">
     {recentChats.map((chat) => (
       <button
         key={chat.title}
