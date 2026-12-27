@@ -2,7 +2,8 @@ import { useState, useEffect, useRef } from "react";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
 import PlusMenu from "../ui/PlusMenu";
-import VoiceMenu from "../ui/VoiceMenu";
+
+import SettingsModal from "../ui/SettingsModal";
 import { useChat } from "../../hooks/useChat";
 import { useVoice } from "../../hooks/useVoice";
 import {
@@ -10,6 +11,7 @@ import {
   Image, Video, Code2, Loader2, Mic, Volume2,
 } from "lucide-react";
 
+// Rotating welcome greetings
 const welcomeTexts = [
   "Hi. What can I do for you?",
   "What shall we create today?",
@@ -18,6 +20,7 @@ const welcomeTexts = [
   "Ready to explore?",
 ];
 
+// Feature cards for the welcome screen
 const tools = [
   { title: "Image Generator", desc: "Turn ideas into stunning visuals in seconds.", icon: Image },
   { title: "Video Generator", desc: "Create cinematic videos from simple prompts.", icon: Video },
@@ -28,29 +31,35 @@ export default function MainLayout() {
   const [input, setInput] = useState("");
   const inputRef = useRef(null);
 
+  // Settings modal open/close state
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+
+  // Pick a random welcome text on mount
   const [welcomeText, setWelcomeText] = useState(
     () => welcomeTexts[Math.floor(Math.random() * welcomeTexts.length)]
   );
 
+  // Chat state from hook
   const {
     chats, activeChatId, messages, isLoading, error,
     sendMessage, startNewChat, selectChat,
   } = useChat();
 
-  // Sidebar persistence
+  // Sidebar open state persisted in localStorage
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
     const saved = localStorage.getItem("safari-sidebar-open");
     return saved !== null ? JSON.parse(saved) : true;
   });
+
   useEffect(() => {
     localStorage.setItem("safari-sidebar-open", JSON.stringify(isSidebarOpen));
   }, [isSidebarOpen]);
+
   const toggleSidebar = () => setIsSidebarOpen((p) => !p);
 
-  // Voice hook
+  // Voice hook: mic, TTS, translation, audio upload
   const {
     isListening,
-    isSpeaking,
     voiceActivation, setVoiceActivation,
     translateTo, setTranslateTo,
     autoRead, setAutoRead,
@@ -62,7 +71,6 @@ export default function MainLayout() {
     transcribeAudioFile,
   } = useVoice({
     onTranscript: async (text) => {
-      // If translation is enabled, translate the spoken text before putting in input
       const finalText = await translateText(text, translateTo);
       setInput(finalText);
     },
@@ -72,7 +80,7 @@ export default function MainLayout() {
     },
   });
 
-  // Auto-read the latest assistant message when loading finishes
+  // Auto-read latest assistant reply when generation finishes
   const lastSpokenIndex = useRef(-1);
   useEffect(() => {
     if (!isLoading && autoRead && messages.length > 0) {
@@ -84,6 +92,7 @@ export default function MainLayout() {
     }
   }, [isLoading, autoRead, messages, speak]);
 
+  // Pick a different welcome text
   const pickNewWelcomeText = () => {
     let next = welcomeText;
     while (next === welcomeText) {
@@ -92,6 +101,7 @@ export default function MainLayout() {
     setWelcomeText(next);
   };
 
+  // Submit prompt
   const handleSubmit = (e) => {
     e?.preventDefault();
     if (!input.trim() || isLoading) return;
@@ -99,6 +109,7 @@ export default function MainLayout() {
     setInput("");
   };
 
+  // New Chat handler
   const handleNewChat = () => {
     startNewChat();
     setInput("");
@@ -107,11 +118,13 @@ export default function MainLayout() {
     setTimeout(() => inputRef.current?.focus(), 0);
   };
 
+  // True when no messages in active chat
   const isWelcome = messages.length === 0;
 
   return (
     <div className="flex h-screen w-screen bg-[#030304] text-white overflow-hidden p-2">
       <div className="flex w-full h-full rounded-2xl overflow-hidden border border-orange-500/15 bg-[#070709] shadow-2xl">
+        {/* Sidebar with Settings opener */}
         <Sidebar
           isOpen={isSidebarOpen}
           onToggle={toggleSidebar}
@@ -119,10 +132,11 @@ export default function MainLayout() {
           activeChatId={activeChatId}
           onSelectChat={selectChat}
           onNewChat={handleNewChat}
+          onOpenSettings={() => setIsSettingsOpen(true)}
         />
 
         <main className="flex-1 min-w-0 flex flex-col relative overflow-hidden bg-[#050507]">
-          {/* Moving background */}
+          {/* Moving deep-black + amber background */}
           <div className="absolute inset-0 pointer-events-none animate-bg-gradient opacity-65" />
 
           <div className="relative z-10 flex-1 flex flex-col min-h-0">
@@ -130,10 +144,11 @@ export default function MainLayout() {
               isSidebarOpen={isSidebarOpen}
               onToggleSidebar={toggleSidebar}
               onNewChat={handleNewChat}
+              onOpenSettings={() => setIsSettingsOpen(true)} 
             />
 
             <div className="flex-1 flex flex-col items-center px-8 max-w-4xl mx-auto w-full overflow-y-auto main-scrollbar">
-              {/* Messages */}
+              {/* Chat Messages */}
               {!isWelcome && (
                 <div className="w-full space-y-4 py-6">
                   {messages.map((m, i) => (
@@ -147,7 +162,6 @@ export default function MainLayout() {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <p>{m.content}</p>
-                        {/* Speaker icon on assistant replies */}
                         {m.role === "assistant" && (
                           <button
                             type="button"
@@ -167,11 +181,13 @@ export default function MainLayout() {
                       <Loader2 className="w-4 h-4 animate-spin" /> Thinking...
                     </div>
                   )}
+
                   {error && (
                     <div className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg p-3">
                       {error}
                     </div>
                   )}
+
                   {voiceError && (
                     <div className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg p-3">
                       {voiceError}
@@ -180,7 +196,7 @@ export default function MainLayout() {
                 </div>
               )}
 
-              {/* Centered welcome + input wrapper */}
+              {/* Centered Welcome + Input Box */}
               <div
                 className={`w-full flex flex-col items-center transition-all duration-500 ${
                   isWelcome ? "my-auto" : "mt-auto pt-4 pb-4"
@@ -199,8 +215,8 @@ export default function MainLayout() {
                   </div>
                 )}
 
-                {/* Prompt Box */}
-                <div className="w-full rounded-2xl p-[1.5px] animate-border-gradient  shadow-[0_0_25px_rgba(245,158,11,0.25)]">
+                {/* Prompt Box with animated warm border */}
+                <div className="w-full rounded-2xl p-[1.5px] animate-border-gradient bg-[linear-gradient(90deg,#f59e0b,#ea580c,#fbbf24,#f59e0b)] shadow-[0_0_25px_rgba(245,158,11,0.25)]">
                   <form
                     onSubmit={handleSubmit}
                     className="w-full rounded-[15px] bg-[#08080a]/55 p-4 backdrop-blur-xl"
@@ -211,9 +227,7 @@ export default function MainLayout() {
                         ref={inputRef}
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
-                        placeholder={
-                          isListening ? "Listening..." : "Ask me anything..."
-                        }
+                        placeholder={isListening ? "Listening..." : "Ask me anything..."}
                         disabled={isLoading}
                         className="bg-transparent w-full outline-none text-sm text-white placeholder:text-slate-500"
                       />
@@ -221,7 +235,6 @@ export default function MainLayout() {
 
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        {/* Plus menu with Upload Audio added */}
                         <PlusMenu
                           onUploadFile={() => {}}
                           onOpenWebcam={() => {}}
@@ -247,7 +260,7 @@ export default function MainLayout() {
                       </div>
 
                       <div className="flex items-center gap-2">
-                        {/* Mic button with pulsing feedback while listening */}
+                        {/* Mic button */}
                         <button
                           type="button"
                           onClick={toggleListening}
@@ -260,16 +273,6 @@ export default function MainLayout() {
                         >
                           <Mic className="w-3.5 h-3.5" />
                         </button>
-
-                        {/* Voice settings popover */}
-                        <VoiceMenu
-                          voiceActivation={voiceActivation}
-                          setVoiceActivation={setVoiceActivation}
-                          autoRead={autoRead}
-                          setAutoRead={setAutoRead}
-                          translateTo={translateTo}
-                          setTranslateTo={setTranslateTo}
-                        />
 
                         {/* Send button */}
                         <button
@@ -309,6 +312,21 @@ export default function MainLayout() {
           </div>
         </main>
       </div>
+
+      {/* Settings Modal */}
+      <SettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        voiceActivation={voiceActivation}
+        setVoiceActivation={setVoiceActivation}
+        autoRead={autoRead}
+        setAutoRead={setAutoRead}
+        translateTo={translateTo}
+        setTranslateTo={setTranslateTo}
+        speak={speak}
+        stopSpeaking={stopSpeaking}
+      />
+
     </div>
   );
 }

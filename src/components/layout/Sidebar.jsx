@@ -39,6 +39,7 @@ const secondaryNav = [
   { name: "Settings", icon: Settings },
 ];
 
+// Accept onOpenSettings prop
 export default function Sidebar({
   isOpen,
   onToggle,
@@ -46,7 +47,9 @@ export default function Sidebar({
   activeChatId,
   onSelectChat,
   onNewChat,
+  onOpenSettings, // <-- new prop
 }) {
+
   // Dropdown states
   const [openFeatures, setOpenFeatures] = useState(false);
   const [openRecent, setOpenRecent] = useState(true);
@@ -59,6 +62,7 @@ export default function Sidebar({
         ${isOpen ? "w-64" : "w-0 border-r-0"}`}
     >
       <div className="w-64 h-full flex flex-col p-4">
+
         {/* ================= HEADER ================= */}
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
@@ -136,17 +140,21 @@ export default function Sidebar({
 
         {/* ================= NEW SECONDARY NAV (From screenshot) ================= */}
         <nav className="space-y-1 mb-4 border-t border-white/5 pt-3">
+          
           {secondaryNav.map(({ name, icon: Icon }) => (
-            <button
-              key={name}
-              type="button"
-              className="flex items-center gap-3 w-full px-2 py-1.5 rounded-lg
-                hover:bg-amber-500/15 text-sm text-slate-400 hover:text-white transition"
-            >
-              <Icon className="w-4 h-4 text-slate-400" />
-              {name}
-            </button>
-          ))}
+  <button
+    key={name}
+    type="button"
+    // Open settings modal when clicking Settings
+    onClick={name === "Settings" ? onOpenSettings : undefined}
+    className="flex items-center gap-3 w-full px-2 py-1.5 rounded-lg
+      hover:bg-amber-500/15 text-sm text-slate-400 hover:text-white transition"
+  >
+    <Icon className="w-4 h-4 text-slate-400" />
+    {name}
+  </button>
+))}
+
         </nav>
 
         {/* ================= RECENT CHATS DROPDOWN ================= */}

@@ -1,14 +1,16 @@
-import { ChevronDown, PanelLeftOpen, Plus, Bell } from "lucide-react";
+import { PanelLeftOpen, Plus, Bell, Settings } from "lucide-react";
 
 export default function Topbar({
-  isSidebarOpen,
-  onToggleSidebar,
-  onNewChat,
+  isSidebarOpen,   // Controls whether sidebar is visible
+  onToggleSidebar, // Opens sidebar when collapsed
+  onNewChat,       // Starts a new chat
+  onOpenSettings,  // Opens the Settings modal
 }) {
   return (
     <header className="h-14 flex items-center justify-between px-6 bg-[#08080a]/60 backdrop-blur-md border-b border-white/10">
-      {/* ================= LEFT: Sidebar toggle + Model selector ================= */}
+      {/* ================= LEFT: Sidebar toggle + Logo ================= */}
       <div className="flex items-center gap-3">
+        {/* Show open-sidebar button only when sidebar is hidden */}
         {!isSidebarOpen && (
           <button
             type="button"
@@ -20,18 +22,17 @@ export default function Topbar({
           </button>
         )}
 
-        {/* Model selector pill */}
-        
-          <img
-            src="/public/Gemini_Generated_Image.png"
-            alt="Safari"
-            className="w-12 h-12 object-contain"
-          />
-          
+        {/* Safari lion logo */}
+        <img
+          src="/Gemini_Generated_Image.png"
+          alt="Safari"
+          className="w-8 h-8 object-contain"
+        />
       </div>
 
-      {/* ================= RIGHT: New Chat + Bell + Avatar ================= */}
+      {/* ================= RIGHT: Actions ================= */}
       <div className="flex items-center gap-3">
+        {/* New Chat pill button */}
         <button
           type="button"
           onClick={onNewChat}
@@ -43,6 +44,7 @@ export default function Topbar({
           New Chat
         </button>
 
+        {/* Notifications bell button */}
         <button
           type="button"
           title="Notifications"
@@ -51,13 +53,22 @@ export default function Topbar({
           <Bell className="w-4 h-4" />
         </button>
 
+        {/* Settings gear button (replaces plain "Settings" text) */}
+        <button
+          type="button"
+          onClick={onOpenSettings}
+          title="Settings"
+          className="p-2 rounded-full bg-white/[0.06] hover:bg-amber-500/20 border border-white/10 text-slate-300 hover:text-amber-300 transition"
+        >
+          <Settings className="w-4 h-4" />
+        </button>
+
+        {/* Profile avatar */}
         <button
           type="button"
           title="Profile"
           className="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-400 to-orange-500 border border-white/20 overflow-hidden hover:opacity-90 transition"
-        >
-          {/* Optional profile image here */}
-        </button>
+        />
       </div>
     </header>
   );
