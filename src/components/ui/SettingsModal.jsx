@@ -1,4 +1,4 @@
-import { X, Radio, Volume2, Languages, Play, Square } from "lucide-react";
+import { X, Radio, Volume2, Languages, Play, Square, Palette  } from "lucide-react";
 
 /**
  * Settings Modal: manages voice configuration
@@ -6,6 +6,21 @@ import { X, Radio, Volume2, Languages, Play, Square } from "lucide-react";
  * - Auto-Read Replies (TTS on completion)
  * - Translate Voice To (language)
  */
+// List of all available themes for the Theme Picker
+const themeList = [
+  { id: "amber",   name: "Safari Amber",  desc: "Deep black + Lion gold",      preview: "from-[#050507] via-[#b45309] to-[#f59e0b]" },
+  { id: "violet",  name: "Deep Indigo",   desc: "Dark violet + neon blue",     preview: "from-[#0b081b] via-[#4c1d95] to-[#8b5cf6]" },
+  { id: "light",   name: "Pure Light",    desc: "White + soft warm gold",      preview: "from-white via-slate-100 to-amber-200" },
+  { id: "zenith",  name: "Zenith Light",  desc: "Lavender + periwinkle",       preview: "from-[#f5f7ff] via-[#e0e7ff] to-[#818cf8]" },
+  { id: "nova",    name: "Nova Dark",     desc: "Black + gold ring",           preview: "from-[#0a0907] via-[#4a3508] to-[#eab308]" },
+  { id: "ocean",   name: "Ocean Blue",    desc: "Navy + steel blue",           preview: "from-[#0a1931] via-[#1a3d63] to-[#4a7fa7]" },
+  { id: "mono",    name: "Graphite",      desc: "Monochrome black to white",   preview: "from-[#0f0f11] via-[#27272a] to-[#a1a1aa]" },
+  { id: "forest",  name: "Forest Mint",   desc: "Deep emerald + mint",         preview: "from-[#061b15] via-[#0f3d30] to-[#34d399]" },
+  { id: "royal",   name: "Royal Violet",  desc: "Black + vivid purple",        preview: "from-[#0d0218] via-[#7e22ce] to-[#c026d3]" },
+  { id: "crimson", name: "Crimson Noir",  desc: "Black + vivid crimson",       preview: "from-[#0c0104] via-[#991b1b] to-[#ef4444]" },
+  { id: "arctic",  name: "Arctic Blue",   desc: "Deep blue + ice cyan",        preview: "from-[#001d39] via-[#0a4174] to-[#7bbde8]" },
+];
+
 export default function SettingsModal({
   isOpen,
   onClose,
@@ -17,6 +32,7 @@ export default function SettingsModal({
   setTranslateTo,
   speak,
   stopSpeaking,
+  theme, setTheme,
 }) {
   if (!isOpen) return null;
 
@@ -33,6 +49,33 @@ export default function SettingsModal({
           >
             <X className="w-4 h-4" />
           </button>
+        </div>
+
+        {/* ================= THEME PICKER ================= */}
+        <div className="mb-6">
+          <p className="flex items-center gap-2 text-xs uppercase tracking-widest text-[var(--accent-text)] font-semibold mb-3">
+            <Palette className="w-3.5 h-3.5" /> Theme
+          </p>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-56 overflow-y-auto pr-1 custom-scrollbar">
+  {themeList.map((t) => (
+    <button
+      key={t.id}
+      type="button"
+      onClick={() => setTheme(t.id)}
+      className={`p-2.5 rounded-xl border text-left transition ${
+        theme === t.id
+          ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+          : "border-white/10 bg-white/[0.03] hover:bg-white/[0.06]"
+      }`}
+    >
+      {/* Mini gradient preview bar */}
+      <div className={`w-full h-7 rounded-lg mb-1.5 bg-gradient-to-r ${t.preview} border border-black/20`} />
+      <p className="text-[11px] font-medium text-white truncate">{t.name}</p>
+      <p className="text-[9px] text-slate-400 truncate">{t.desc}</p>
+    </button>
+  ))}
+</div>
         </div>
 
         {/* Section: Voice Settings */}

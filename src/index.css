@@ -1,100 +1,335 @@
 @import "tailwindcss";
 
-/* Moving + breathing background gradient matched to the orange/gold lion logo */
-@keyframes bgWave {
-  0% {
-    background-position: 0% 100%;
-    background-size: 200% 100%;
-    transform: scaleY(1);
-  }
-  50% {
-    background-position: 100% 70%;
-    background-size: 250% 140%;
-    transform: scaleY(1.12);
-  }
-  100% {
-    background-position: 0% 100%;
-    background-size: 200% 100%;
-    transform: scaleY(1);
-  }
+/* =====================================================================
+   THEME 1: SAFARI AMBER (Default - Deep Black + Lion Gold)
+   ===================================================================== */
+:root,
+[data-theme="amber"] {
+  --bg-outer: #030304;
+  --bg-shell: #070709;
+  --bg-main: #050507;
+  --bg-surface: rgba(8, 8, 10, 0.55);
+  --border-accent: rgba(245, 158, 11, 0.2);
+  --accent: #f59e0b;
+  --accent-soft: rgba(245, 158, 11, 0.2);
+  --accent-text: #fbbf24;
+  --text-main: #ffffff;
+  --text-muted: #94a3b8;
+  --grad-bg: linear-gradient(160deg, #050507 0%, #120b04 35%, #4a2200 65%, #b45309 85%, #f59e0b 100%);
+  --grad-border: linear-gradient(90deg, #f59e0b, #ea580c, #fbbf24, #f59e0b);
+
+  --sidebar-bg: linear-gradient(180deg, #08080a 0%, #0c0a08 50%, #1a1107 100%);
+  --sidebar-border: rgba(245, 158, 11, 0.15);
+  --sidebar-active-bg: rgba(245, 158, 11, 0.2);
+  --sidebar-active-border: rgba(245, 158, 11, 0.3);
+  --sidebar-hover-bg: rgba(245, 158, 11, 0.15);
+  --sidebar-accent: #fbbf24;
+  --sidebar-btn-grad: linear-gradient(90deg, rgba(245,158,11,0.2), rgba(234,88,12,0.15));
+  --sidebar-btn-hover: linear-gradient(90deg, rgba(245,158,11,0.3), rgba(234,88,12,0.25));
 }
 
+/* =====================================================================
+   THEME 2: DEEP INDIGO (Dark Violet + Neon Blue)
+   ===================================================================== */
+[data-theme="violet"] {
+  --bg-outer: #060510;
+  --bg-shell: #0b081b;
+  --bg-main: #0d0a22;
+  --bg-surface: rgba(20, 16, 48, 0.55);
+  --border-accent: rgba(139, 92, 246, 0.35);
+  --accent: #8b5cf6;
+  --accent-soft: rgba(139, 92, 246, 0.25);
+  --accent-text: #c4b5fd;
+  --text-main: #ffffff;
+  --text-muted: #a5b4fc;
+  --grad-bg: linear-gradient(160deg, #0b081b 0%, #1c143d 40%, #4c1d95 75%, #7c3aed 100%);
+  --grad-border: linear-gradient(90deg, #8b5cf6, #6366f1, #a855f7, #8b5cf6);
+
+  --sidebar-bg: linear-gradient(180deg, #0b081b 0%, #110c2b 50%, #1e1245 100%);
+  --sidebar-border: rgba(139, 92, 246, 0.25);
+  --sidebar-active-bg: rgba(139, 92, 246, 0.25);
+  --sidebar-active-border: rgba(139, 92, 246, 0.45);
+  --sidebar-hover-bg: rgba(139, 92, 246, 0.18);
+  --sidebar-accent: #c4b5fd;
+  --sidebar-btn-grad: linear-gradient(90deg, rgba(139,92,246,0.25), rgba(99,102,241,0.18));
+  --sidebar-btn-hover: linear-gradient(90deg, rgba(139,92,246,0.4), rgba(99,102,241,0.3));
+}
+
+/* =====================================================================
+   THEME 3: PURE LIGHT (White + Soft Warm Gold)
+   ===================================================================== */
+[data-theme="light"] {
+  --bg-outer: #e5e7eb;
+  --bg-shell: #ffffff;
+  --bg-main: #f8fafc;
+  --bg-surface: rgba(255, 255, 255, 0.75);
+  --border-accent: rgba(245, 158, 11, 0.3);
+  --accent: #d97706;
+  --accent-soft: rgba(245, 158, 11, 0.2);
+  --accent-text: #b45309;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --grad-bg: linear-gradient(160deg, #ffffff 0%, #f1f5f9 55%, #fde68a 100%);
+  --grad-border: linear-gradient(90deg, #f59e0b, #fbbf24, #f59e0b);
+
+  --sidebar-bg: linear-gradient(180deg, #ffffff 0%, #f8fafc 60%, #fef3c7 100%);
+  --sidebar-border: rgba(0, 0, 0, 0.08);
+  --sidebar-active-bg: rgba(245, 158, 11, 0.15);
+  --sidebar-active-border: rgba(245, 158, 11, 0.4);
+  --sidebar-hover-bg: rgba(0, 0, 0, 0.05);
+  --sidebar-accent: #d97706;
+  --sidebar-btn-grad: linear-gradient(90deg, rgba(245,158,11,0.2), rgba(251,191,36,0.15));
+  --sidebar-btn-hover: linear-gradient(90deg, rgba(245,158,11,0.3), rgba(251,191,36,0.25));
+}
+
+/* =====================================================================
+   THEME 4: ZENITH LIGHT (Lavender + Periwinkle + Ice White)
+   Reference: Light Zen Dashboard
+   ===================================================================== */
+[data-theme="zenith"] {
+  --bg-outer: #e2e6f3;
+  --bg-shell: #f4f6fc;
+  --bg-main: #eef1fa;
+  --bg-surface: rgba(255, 255, 255, 0.78);
+  --border-accent: rgba(79, 70, 229, 0.22);
+  --accent: #4f46e5;
+  --accent-soft: rgba(99, 102, 241, 0.18);
+  --accent-text: #4338ca;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --grad-bg: linear-gradient(160deg, #eef2ff 0%, #e0e7ff 55%, #c7d2fe 100%);
+  --grad-border: linear-gradient(90deg, #6366f1, #818cf8, #a5b4fc, #6366f1);
+
+  --sidebar-bg: linear-gradient(180deg, #f5f7ff 0%, #eef2ff 60%, #e0e7ff 100%);
+  --sidebar-border: rgba(99, 102, 241, 0.18);
+  --sidebar-active-bg: rgba(99, 102, 241, 0.16);
+  --sidebar-active-border: rgba(99, 102, 241, 0.35);
+  --sidebar-hover-bg: rgba(99, 102, 241, 0.1);
+  --sidebar-accent: #4f46e5;
+  --sidebar-btn-grad: linear-gradient(90deg, rgba(99,102,241,0.2), rgba(129,140,248,0.15));
+  --sidebar-btn-hover: linear-gradient(90deg, rgba(99,102,241,0.3), rgba(129,140,248,0.25));
+}
+
+/* =====================================================================
+   THEME 5: NOVA DARK (Black + Gold Ring)
+   Reference: Dark Nova Dashboard
+   ===================================================================== */
+[data-theme="nova"] {
+  --bg-outer: #050504;
+  --bg-shell: #0b0a07;
+  --bg-main: #0d0b07;
+  --bg-surface: rgba(20, 16, 8, 0.78);
+  --border-accent: rgba(234, 179, 8, 0.28);
+  --accent: #eab308;
+  --accent-soft: rgba(234, 179, 8, 0.2);
+  --accent-text: #facc15;
+  --text-main: #f8fafc;
+  --text-muted: #a8a29e;
+  --grad-bg: linear-gradient(160deg, #080807 0%, #1c1408 50%, #4a3508 85%, #ca8a04 100%);
+  --grad-border: linear-gradient(90deg, #ca8a04, #eab308, #fde047, #ca8a04);
+
+  --sidebar-bg: linear-gradient(180deg, #0a0907 0%, #141006 60%, #241b08 100%);
+  --sidebar-border: rgba(234, 179, 8, 0.2);
+  --sidebar-active-bg: rgba(234, 179, 8, 0.2);
+  --sidebar-active-border: rgba(234, 179, 8, 0.4);
+  --sidebar-hover-bg: rgba(234, 179, 8, 0.12);
+  --sidebar-accent: #facc15;
+  --sidebar-btn-grad: linear-gradient(90deg, rgba(234,179,8,0.2), rgba(202,138,4,0.15));
+  --sidebar-btn-hover: linear-gradient(90deg, rgba(234,179,8,0.35), rgba(202,138,4,0.25));
+}
+
+/* =====================================================================
+   THEME 6: OCEAN BLUE (0A1931, B3CFE5, 4A7FA7, 1A3D63, F6FAFD)
+   ===================================================================== */
+[data-theme="ocean"] {
+  --bg-outer: #0a1931;
+  --bg-shell: #112544;
+  --bg-main: #0d1f3c;
+  --bg-surface: rgba(26, 61, 99, 0.65);
+  --border-accent: rgba(179, 207, 229, 0.25);
+  --accent: #4a7fa7;
+  --accent-soft: rgba(74, 127, 167, 0.28);
+  --accent-text: #b3cfe5;
+  --text-main: #f6fafd;
+  --text-muted: #b3cfe5;
+  --grad-bg: linear-gradient(160deg, #0a1931 0%, #1a3d63 55%, #4a7fa7 100%);
+  --grad-border: linear-gradient(90deg, #4a7fa7, #b3cfe5, #1a3d63, #4a7fa7);
+
+  --sidebar-bg: linear-gradient(180deg, #0a1931 0%, #112544 55%, #1a3d63 100%);
+  --sidebar-border: rgba(179, 207, 229, 0.18);
+  --sidebar-active-bg: rgba(74, 127, 167, 0.3);
+  --sidebar-active-border: rgba(179, 207, 229, 0.4);
+  --sidebar-hover-bg: rgba(74, 127, 167, 0.18);
+  --sidebar-accent: #b3cfe5;
+  --sidebar-btn-grad: linear-gradient(90deg, rgba(74,127,167,0.3), rgba(26,61,99,0.25));
+  --sidebar-btn-hover: linear-gradient(90deg, rgba(74,127,167,0.45), rgba(26,61,99,0.35));
+}
+
+/* =====================================================================
+   THEME 7: MONO GRAYSCALE (Graphite / Holst - Black to White)
+   ===================================================================== */
+[data-theme="mono"] {
+  --bg-outer: #0f0f11;
+  --bg-shell: #18181b;
+  --bg-main: #121214;
+  --bg-surface: rgba(39, 39, 42, 0.7);
+  --border-accent: rgba(255, 255, 255, 0.16);
+  --accent: #a1a1aa;
+  --accent-soft: rgba(255, 255, 255, 0.15);
+  --accent-text: #e4e4e7;
+  --text-main: #fafafa;
+  --text-muted: #a1a1aa;
+  --grad-bg: linear-gradient(160deg, #0f0f11 0%, #27272a 55%, #71717a 100%);
+  --grad-border: linear-gradient(90deg, #71717a, #e4e4e7, #a1a1aa, #71717a);
+
+  --sidebar-bg: linear-gradient(180deg, #111113 0%, #1c1c1f 55%, #2e2e32 100%);
+  --sidebar-border: rgba(255, 255, 255, 0.12);
+  --sidebar-active-bg: rgba(255, 255, 255, 0.14);
+  --sidebar-active-border: rgba(255, 255, 255, 0.25);
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.08);
+  --sidebar-accent: #e4e4e7;
+  --sidebar-btn-grad: linear-gradient(90deg, rgba(255,255,255,0.12), rgba(161,161,170,0.1));
+  --sidebar-btn-hover: linear-gradient(90deg, rgba(255,255,255,0.2), rgba(161,161,170,0.15));
+}
+
+/* =====================================================================
+   THEME 8: FOREST MINT (Deep Emerald to Soft Mint White)
+   ===================================================================== */
+[data-theme="forest"] {
+  --bg-outer: #061b15;
+  --bg-shell: #0a261e;
+  --bg-main: #082019;
+  --bg-surface: rgba(14, 52, 41, 0.65);
+  --border-accent: rgba(167, 243, 208, 0.2);
+  --accent: #34d399;
+  --accent-soft: rgba(52, 211, 153, 0.2);
+  --accent-text: #a7f3d0;
+  --text-main: #ecfdf5;
+  --text-muted: #6ee7b7;
+  --grad-bg: linear-gradient(160deg, #061b15 0%, #0f3d30 55%, #2e7d64 100%);
+  --grad-border: linear-gradient(90deg, #34d399, #6ee7b7, #10b981, #34d399);
+
+  --sidebar-bg: linear-gradient(180deg, #071f18 0%, #0d3026 55%, #164a3b 100%);
+  --sidebar-border: rgba(110, 231, 183, 0.18);
+  --sidebar-active-bg: rgba(52, 211, 153, 0.22);
+  --sidebar-active-border: rgba(110, 231, 183, 0.4);
+  --sidebar-hover-bg: rgba(52, 211, 153, 0.14);
+  --sidebar-accent: #a7f3d0;
+  --sidebar-btn-grad: linear-gradient(90deg, rgba(52,211,153,0.22), rgba(16,185,129,0.16));
+  --sidebar-btn-hover: linear-gradient(90deg, rgba(52,211,153,0.35), rgba(16,185,129,0.25));
+}
+
+/* =====================================================================
+   THEME 9: ROYAL VIOLET (Deep Black to Bright Purple #B026FF)
+   ===================================================================== */
+[data-theme="royal"] {
+  --bg-outer: #0a0212;
+  --bg-shell: #140421;
+  --bg-main: #11031c;
+  --bg-surface: rgba(45, 10, 74, 0.65);
+  --border-accent: rgba(192, 38, 255, 0.35);
+  --accent: #b026ff;
+  --accent-soft: rgba(176, 38, 255, 0.25);
+  --accent-text: #e879f9;
+  --text-main: #ffffff;
+  --text-muted: #d8b4fe;
+  --grad-bg: linear-gradient(160deg, #090211 0%, #2e0854 50%, #7e22ce 85%, #c026d3 100%);
+  --grad-border: linear-gradient(90deg, #7e22ce, #c026d3, #e879f9, #7e22ce);
+
+  --sidebar-bg: linear-gradient(180deg, #0d0218 0%, #1c0530 55%, #3b0764 100%);
+  --sidebar-border: rgba(192, 38, 255, 0.25);
+  --sidebar-active-bg: rgba(176, 38, 255, 0.28);
+  --sidebar-active-border: rgba(232, 121, 249, 0.45);
+  --sidebar-hover-bg: rgba(176, 38, 255, 0.18);
+  --sidebar-accent: #e879f9;
+  --sidebar-btn-grad: linear-gradient(90deg, rgba(176,38,255,0.3), rgba(126,34,206,0.22));
+  --sidebar-btn-hover: linear-gradient(90deg, rgba(176,38,255,0.45), rgba(126,34,206,0.32));
+}
+
+/* =====================================================================
+   THEME 10: CRIMSON NOIR (Deep Black to Vivid Crimson Red)
+   ===================================================================== */
+[data-theme="crimson"] {
+  --bg-outer: #0c0104;
+  --bg-shell: #180207;
+  --bg-main: #140105;
+  --bg-surface: rgba(60, 8, 20, 0.65);
+  --border-accent: rgba(239, 68, 68, 0.35);
+  --accent: #ef4444;
+  --accent-soft: rgba(239, 68, 68, 0.25);
+  --accent-text: #fca5a5;
+  --text-main: #ffffff;
+  --text-muted: #fda4af;
+  --grad-bg: linear-gradient(160deg, #0c0104 0%, #450a0a 50%, #991b1b 85%, #ef4444 100%);
+  --grad-border: linear-gradient(90deg, #991b1b, #ef4444, #f87171, #991b1b);
+
+  --sidebar-bg: linear-gradient(180deg, #100105 0%, #240409 55%, #4c0519 100%);
+  --sidebar-border: rgba(239, 68, 68, 0.25);
+  --sidebar-active-bg: rgba(239, 68, 68, 0.25);
+  --sidebar-active-border: rgba(248, 113, 113, 0.45);
+  --sidebar-hover-bg: rgba(239, 68, 68, 0.16);
+  --sidebar-accent: #fca5a5;
+  --sidebar-btn-grad: linear-gradient(90deg, rgba(239,68,68,0.28), rgba(153,27,27,0.2));
+  --sidebar-btn-hover: linear-gradient(90deg, rgba(239,68,68,0.42), rgba(153,27,27,0.32));
+}
+
+/* =====================================================================
+   THEME 11: ARCTIC BLUE (001D39, 0A4174, 49769F, 4E8EA2, 6EA2B3, 7BBDE8, BDD8E9)
+   ===================================================================== */
+[data-theme="arctic"] {
+  --bg-outer: #001d39;
+  --bg-shell: #062c52;
+  --bg-main: #032240;
+  --bg-surface: rgba(10, 65, 116, 0.6);
+  --border-accent: rgba(123, 189, 232, 0.3);
+  --accent: #7bbde8;
+  --accent-soft: rgba(123, 189, 232, 0.25);
+  --accent-text: #bdd8e9;
+  --text-main: #f0f8ff;
+  --text-muted: #bdd8e9;
+  --grad-bg: linear-gradient(160deg, #001d39 0%, #0a4174 45%, #4e8ea2 80%, #7bbde8 100%);
+  --grad-border: linear-gradient(90deg, #0a4174, #49769f, #7bbde8, #bdd8e9);
+
+  --sidebar-bg: linear-gradient(180deg, #001d39 0%, #072f56 55%, #0a4174 100%);
+  --sidebar-border: rgba(123, 189, 232, 0.22);
+  --sidebar-active-bg: rgba(123, 189, 232, 0.25);
+  --sidebar-active-border: rgba(189, 216, 233, 0.45);
+  --sidebar-hover-bg: rgba(123, 189, 232, 0.16);
+  --sidebar-accent: #bdd8e9;
+  --sidebar-btn-grad: linear-gradient(90deg, rgba(73,118,159,0.35), rgba(10,65,116,0.28));
+  --sidebar-btn-hover: linear-gradient(90deg, rgba(123,189,232,0.4), rgba(10,65,116,0.35));
+}
+
+/* ================= ANIMATIONS ================= */
+@keyframes bgWave {
+  0% { background-position: 0% 100%; background-size: 200% 100%; transform: scaleY(1); }
+  50% { background-position: 100% 70%; background-size: 250% 140%; transform: scaleY(1.12); }
+  100% { background-position: 0% 100%; background-size: 200% 100%; transform: scaleY(1); }
+}
 .animate-bg-gradient {
-  background-image: linear-gradient(
-    160deg,
-    #050507 0%,
-    #120b04 35%,
-    #4a2200 65%,
-    #b45309 85%,
-    #f59e0b 100%
-  );
+  background-image: var(--grad-bg);
   animation: bgWave 10s ease-in-out infinite;
   transform-origin: bottom center;
 }
 
-/* Small dropdown fade-in animation */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.2s ease-out;
-}
-
-/* Moving warm border for input box */
 @keyframes borderMove {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
-
 .animate-border-gradient {
+  background-image: var(--grad-border);
   background-size: 250% 250%;
   animation: borderMove 5s ease infinite;
 }
 
-/* Custom dark scrollbar */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(245, 158, 11, 0.2);
-  border-radius: 9999px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(245, 158, 11, 0.45);
-}
-
-/* Main area scrollbar matching the dark + amber/orange theme */
-.main-scrollbar::-webkit-scrollbar {
-  width: 6px;
-}
-
-.main-scrollbar::-webkit-scrollbar-track {
-  background: rgba(8, 8, 10, 0.4);
-}
-
+/* Custom Scrollbar */
+.custom-scrollbar::-webkit-scrollbar,
+.main-scrollbar::-webkit-scrollbar { width: 5px; }
+.custom-scrollbar::-webkit-scrollbar-track,
+.main-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb,
 .main-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(245, 158, 11, 0.35);
+  background: var(--accent-soft);
   border-radius: 9999px;
-}
-
-.main-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(245, 158, 11, 0.65);
 }

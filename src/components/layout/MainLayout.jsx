@@ -121,6 +121,16 @@ export default function MainLayout() {
   // True when no messages in active chat
   const isWelcome = messages.length === 0;
 
+  // Inside MainLayout()
+  const [theme, setTheme] = useState(
+    () => localStorage.getItem("safari-theme") || "amber"
+  );
+
+useEffect(() => {
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem("safari-theme", theme);
+}, [theme]);
+
   return (
     <div className="flex h-screen w-screen bg-[#030304] text-white overflow-hidden p-2">
       <div className="flex w-full h-full rounded-2xl overflow-hidden border border-orange-500/15 bg-[#070709] shadow-2xl">
@@ -151,30 +161,32 @@ export default function MainLayout() {
               {/* Chat Messages */}
               {!isWelcome && (
                 <div className="w-full space-y-4 py-6">
-                  {messages.map((m, i) => (
-                    <div
-                      key={i}
-                      className={`p-4 rounded-2xl text-sm leading-relaxed backdrop-blur-md ${
-                        m.role === "user"
-                          ? "bg-[#1c140b]/90 text-white border border-amber-500/25 self-end ml-auto max-w-[80%]"
-                          : "bg-[#0e0d0c]/90 border border-white/10 text-slate-200"
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <p>{m.content}</p>
-                        {m.role === "assistant" && (
-                          <button
-                            type="button"
-                            onClick={() => speak(m.content)}
-                            title="Read aloud"
-                            className="p-1.5 rounded-lg hover:bg-amber-500/20 text-slate-400 hover:text-amber-400 shrink-0 transition"
-                          >
-                            <Volume2 className="w-4 h-4" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  ))}
+                  {/* ================= CHAT MESSAGES ================= */}
+{messages.map((m, i) => (
+  <div
+    key={i}
+    className={`p-4 rounded-2xl text-sm leading-relaxed backdrop-blur-md ${
+      m.role === "user"
+        ? "bg-[var(--accent-soft)] text-[var(--text-main)] border border-[var(--border-accent)] self-end ml-auto max-w-[80%]"
+        : "bg-[var(--bg-surface)] border border-[var(--border-accent)] text-[var(--text-main)]"
+    }`}
+  >
+    <div className="flex items-start justify-between gap-3">
+      <p>{m.content}</p>
+      {m.role === "assistant" && (
+        <button
+          type="button"
+          onClick={() => speak(m.content)}
+          title="Read aloud"
+          className="p-1.5 rounded-lg hover:bg-[var(--accent-soft)]
+            text-[var(--accent-text)] shrink-0 transition"
+        >
+          <Volume2 className="w-4 h-4" />
+        </button>
+      )}
+    </div>
+  </div>
+))}
 
                   {isLoading && (
                     <div className="flex items-center gap-2 text-xs text-amber-300/80">
@@ -325,6 +337,8 @@ export default function MainLayout() {
         setTranslateTo={setTranslateTo}
         speak={speak}
         stopSpeaking={stopSpeaking}
+        theme={theme}
+        setTheme={setTheme}
       />
 
     </div>

@@ -1,28 +1,30 @@
 import { PanelLeftOpen, Plus, Bell, Settings } from "lucide-react";
 
 export default function Topbar({
-  isSidebarOpen,   // Controls whether sidebar is visible
-  onToggleSidebar, // Opens sidebar when collapsed
-  onNewChat,       // Starts a new chat
-  onOpenSettings,  // Opens the Settings modal
+  isSidebarOpen,
+  onToggleSidebar,
+  onNewChat,
+  onOpenSettings,
 }) {
   return (
-    <header className="h-14 flex items-center justify-between px-6 bg-[#08080a]/60 backdrop-blur-md border-b border-white/10">
+    <header
+      className="h-14 flex items-center justify-between px-6 backdrop-blur-md
+        bg-[var(--bg-surface)] border-b border-[var(--border-accent)]"
+    >
       {/* ================= LEFT: Sidebar toggle + Logo ================= */}
       <div className="flex items-center gap-3">
-        {/* Show open-sidebar button only when sidebar is hidden */}
         {!isSidebarOpen && (
           <button
             type="button"
             onClick={onToggleSidebar}
             title="Open sidebar"
-            className="p-2 rounded-lg bg-white/5 hover:bg-amber-500/20 text-slate-300 border border-white/10 transition"
+            className="p-2 rounded-lg bg-[var(--accent-soft)] hover:opacity-80
+              text-[var(--accent-text)] border border-[var(--border-accent)] transition"
           >
             <PanelLeftOpen className="w-4 h-4" />
           </button>
         )}
 
-        {/* Safari lion logo */}
         <img
           src="/Gemini_Generated_Image.png"
           alt="Safari"
@@ -32,33 +34,36 @@ export default function Topbar({
 
       {/* ================= RIGHT: Actions ================= */}
       <div className="flex items-center gap-3">
-        {/* New Chat pill button */}
+        {/* New Chat pill */}
         <button
           type="button"
           onClick={onNewChat}
           className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full
-            bg-white/[0.06] hover:bg-amber-500/20
-            border border-white/10 text-xs font-medium text-white transition"
+            bg-[var(--accent-soft)] hover:opacity-90
+            border border-[var(--border-accent)] text-xs font-medium
+            text-[var(--accent-text)] transition"
         >
-          <Plus className="w-3.5 h-3.5 text-slate-300" />
+          <Plus className="w-3.5 h-3.5 text-[var(--accent-text)]" />
           New Chat
         </button>
 
-        {/* Notifications bell button */}
+        {/* Notifications bell */}
         <button
           type="button"
           title="Notifications"
-          className="p-2 rounded-full bg-white/[0.06] hover:bg-amber-500/20 border border-white/10 text-slate-300 transition"
+          className="p-2 rounded-full bg-[var(--accent-soft)] hover:opacity-90
+            border border-[var(--border-accent)] text-[var(--accent-text)] transition"
         >
           <Bell className="w-4 h-4" />
         </button>
 
-        {/* Settings gear button (replaces plain "Settings" text) */}
+        {/* Settings gear */}
         <button
           type="button"
           onClick={onOpenSettings}
           title="Settings"
-          className="p-2 rounded-full bg-white/[0.06] hover:bg-amber-500/20 border border-white/10 text-slate-300 hover:text-amber-300 transition"
+          className="p-2 rounded-full bg-[var(--accent-soft)] hover:opacity-90
+            border border-[var(--border-accent)] text-[var(--accent-text)] transition"
         >
           <Settings className="w-4 h-4" />
         </button>
@@ -67,7 +72,8 @@ export default function Topbar({
         <button
           type="button"
           title="Profile"
-          className="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-400 to-orange-500 border border-white/20 overflow-hidden hover:opacity-90 transition"
+          className="w-8 h-8 rounded-full border border-[var(--border-accent)]
+            bg-[var(--accent)] hover:opacity-90 transition"
         />
       </div>
     </header>
