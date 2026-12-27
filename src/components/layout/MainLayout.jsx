@@ -6,6 +6,7 @@ import {
   Sparkles, Plus, Wrench, Brain, Mic, ArrowUp, ArrowUpRight,
   Image, Video, Code2, Loader2,
 } from "lucide-react";
+import PlusMenu from "../ui/PlusMenu";
 
 // Array of rotating welcome texts
 const welcomeTexts = [
@@ -176,12 +177,14 @@ export default function MainLayout() {
 
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          className="p-2 rounded-lg bg-white/5 hover:bg-amber-500/20 text-slate-300 transition"
-                        >
-                          <Plus className="w-4 h-4" />
-                        </button>
+                        
+                        <PlusMenu
+                          onUploadFile={() => console.log("Upload file clicked")}
+                          onOpenWebcam={() => console.log("Webcam clicked")}
+                          onOpenCanvas={() => console.log("Canvas clicked")}
+                          onUseTemplate={() => console.log("Template clicked")}
+                        />
+                        
                         <button
                           type="button"
                           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-amber-500/20 text-xs text-slate-300 transition"
