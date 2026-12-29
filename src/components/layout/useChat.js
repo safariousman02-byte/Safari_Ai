@@ -1,22 +1,25 @@
 import { useState, useCallback } from "react";
-import { chat } from "../lib/ai";
+import { chat, generateImage, isImagePrompt, devAssistant } from "../lib/ai";
 
 // LocalStorage key for recent prompt summaries
 const RECENTS_KEY = "safari-recents";
 
-// Formats current date + time for the Recent Chats subtitle
+// Builds "Dec 29 · 10:42 PM" style date/time label
 function getDateTimeLabel() {
   const now = new Date();
   const date = now.toLocaleDateString([], { month: "short", day: "numeric" });
-  const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const time = now.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
   return `${date} · ${time}`;
 }
 
 export function useChat() {
-  // Current conversation messages (shown on screen)
+  // Current conversation messages
   const [messages, setMessages] = useState([]);
 
-  // Recent prompt summaries saved in localStorage
+  // Recent prompts saved in localStorage
   const [recents, setRecents] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(RECENTS_KEY));
@@ -29,36 +32,71 @@ export function useChat() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Send message + save prompt summary to Recent Chats
+  // Send prompt: auto-detects image vs chat unless a mode is forced
   const sendMessage = useCallback(
-    async (content) => {
+    async (content, forcedMode = "auto") => {
       const trimmed = content.trim();
       if (!trimmed || isLoading) return;
 
       setError(null);
+
+      // Add user message to screen
       const userMessage = { role: "user", content: trimmed };
       const nextMessages = [...messages, userMessage];
       setMessages(nextMessages);
 
-      // Save summary in Recents (title + date/time)
+      // Detect mode:
+      // "auto" -> check if prompt asks for an image
+      let mode = forcedMode;
+      if (mode === "auto" || mode === "chat") {
+        mode = isImagePrompt(trimmed) ? "image" : "chat";
+      }
+
+      // Save summary to Recent Chats
       const recentItem = {
-        id: crypto.randomUUID(),
+        id:
+          typeof crypto !== "undefined" && crypto.randomUUID
+            ? crypto.randomUUID()
+            : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
         title: trimmed.slice(0, 34) + (trimmed.length > 34 ? "..." : ""),
         time: getDateTimeLabel(),
         prompt: trimmed,
+        mode,
       };
-
       setRecents((prev) => {
         const updated = [recentItem, ...prev].slice(0, 15);
-        localStorage.setItem(RECENTS_KEY, JSON.stringify(updated));
+        try {
+          localStorage.setItem(RECENTS_KEY, JSON.stringify(updated));
+        } catch {}
         return updated;
       });
 
-      // Call AI
       setIsLoading(true);
       try {
-        const reply = await chat(nextMessages);
-        setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
+        // ---- IMAGE MODE ----
+        if (mode === "image") {
+          const imageUrl = await generateImage(trimmed);
+          setMessages((prev) => [
+            ...prev,
+            { role: "assistant", type: "image", content: imageUrl },
+          ]);
+        }
+        // ---- DEV ASSISTANT MODE ----
+        else if (mode === "dev") {
+          const reply = await devAssistant("", trimmed);
+          setMessages((prev) => [
+            ...prev,
+            { role: "assistant", content: reply },
+          ]);
+        }
+        // ---- NORMAL CHAT MODE ----
+        else {
+          const reply = await chat(nextMessages);
+          setMessages((prev) => [
+            ...prev,
+            { role: "assistant", content: reply },
+          ]);
+        }
       } catch (err) {
         console.error(err);
         setError(err.message || "Something went wrong.");
@@ -66,14 +104,8 @@ export function useChat() {
         setIsLoading(false);
       }
     },
-    [messages, isLoading]
+    [messages, isLoading],
   );
 
-  return {
-    messages,
-    recents,
-    isLoading,
-    error,
-    sendMessage,
-  };
+  return { messages, recents, isLoading, error, sendMessage };
 }

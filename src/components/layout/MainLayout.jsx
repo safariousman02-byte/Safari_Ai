@@ -39,8 +39,8 @@ export default function MainLayout() {
     () => welcomeTexts[Math.floor(Math.random() * welcomeTexts.length)],
   );
 
-  // Active tool mode: "chat" | "image" | "video" | "dev"
-  const [activeTool, setActiveTool] = useState("chat");
+  // Active tool mode: "auto" | "chat" | "image" | "dev"
+  const [activeTool, setActiveTool] = useState("auto");
 
   // Chat state: messages + saved recent prompts
   const { messages, recents, isLoading, error, sendMessage } = useChat();
@@ -117,20 +117,11 @@ export default function MainLayout() {
     }
   }, [isLoading, autoRead, messages, speak]);
 
-  // Pick a different random welcome text
-  const pickNewWelcomeText = () => {
-    let next = welcomeText;
-    while (next === welcomeText) {
-      next = welcomeTexts[Math.floor(Math.random() * welcomeTexts.length)];
-    }
-    setWelcomeText(next);
-  };
-
-  // Submit prompt using the active tool mode
+  // Submit prompt using active tool mode
   const handleSubmit = (e) => {
     e?.preventDefault();
     if (!input.trim() || isLoading) return;
-    sendMessage(input, activeTool);
+    sendMessage(input, activeTool); // "auto" lets the hook detect image vs chat
     setInput("");
   };
 
@@ -148,7 +139,6 @@ export default function MainLayout() {
   // Clicking a recent chat fills the input with that prompt
   const handleSelectRecent = (item) => {
     setInput(item.prompt || item.title);
-    // Optional: restore the tool mode used for that prompt
     if (item.mode) setActiveTool(item.mode);
     inputRef.current?.focus();
   };
@@ -206,7 +196,7 @@ export default function MainLayout() {
                           : "bg-[var(--bg-surface)] border border-[var(--border-accent)] text-[var(--text-main)]"
                       }`}
                     >
-                      {/* If image message, render image */}
+                      {/* Render generated image */}
                       {m.type === "image" ? (
                         <img
                           src={m.content}
@@ -270,18 +260,18 @@ export default function MainLayout() {
                   </div>
                 )}
 
-                {/* Active tool indicator */}
-                {activeTool !== "chat" && (
+                {/* Active tool indicator (only inside main area) */}
+                {activeTool !== "auto" && (
                   <div className="w-full mb-2 flex items-center justify-between text-xs text-[var(--accent-text)]">
                     <span className="px-2.5 py-1 rounded-md bg-[var(--accent-soft)] capitalize">
                       Mode: {activeTool}
                     </span>
                     <button
                       type="button"
-                      onClick={() => setActiveTool("chat")}
+                      onClick={() => setActiveTool("auto")}
                       className="underline hover:opacity-80"
                     >
-                      Switch to Chat
+                      Back to Auto
                     </button>
                   </div>
                 )}
@@ -362,7 +352,7 @@ export default function MainLayout() {
                   </form>
                 </div>
 
-                {/* Feature cards on welcome screen (ToolCards already has grid) */}
+                {/* Tool cards on welcome screen */}
                 {isWelcome && <ToolCards onSelectTool={handleSelectTool} />}
               </div>
             </div>
