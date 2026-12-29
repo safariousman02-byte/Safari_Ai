@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from "react";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
 import PlusMenu from "../ui/PlusMenu";
-
 import SettingsModal from "../ui/SettingsModal";
 import { useChat } from "../../hooks/useChat";
 import { useVoice } from "../../hooks/useVoice";
@@ -29,7 +28,7 @@ const welcomeTexts = [
   "Ready to explore?",
 ];
 
-// Feature cards for the welcome screen
+// Bottom feature cards shown on the welcome screen
 const tools = [
   {
     title: "Image Generator",
@@ -49,28 +48,21 @@ const tools = [
 ];
 
 export default function MainLayout() {
+  // Prompt input value
   const [input, setInput] = useState("");
+  // Ref to focus input after actions
   const inputRef = useRef(null);
 
-  // Settings modal open/close state
+  // Settings modal visibility
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
-  // Pick a random welcome text on mount
+  // Random welcome text for the current session
   const [welcomeText, setWelcomeText] = useState(
     () => welcomeTexts[Math.floor(Math.random() * welcomeTexts.length)],
   );
 
-  // Chat state from hook
-  const {
-    chats,
-    activeChatId,
-    messages,
-    isLoading,
-    error,
-    sendMessage,
-    startNewChat,
-    selectChat,
-  } = useChat();
+  // Chat state: messages + saved recent prompts
+  const { messages, recents, isLoading, error, sendMessage } = useChat();
 
   // Sidebar open state persisted in localStorage
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
@@ -82,9 +74,10 @@ export default function MainLayout() {
     localStorage.setItem("safari-sidebar-open", JSON.stringify(isSidebarOpen));
   }, [isSidebarOpen]);
 
+  // Toggle sidebar open/closed
   const toggleSidebar = () => setIsSidebarOpen((p) => !p);
 
-  // Voice hook: mic, TTS, translation, audio upload
+  // Voice hook: speech-to-text, TTS, translation, audio upload
   const {
     isListening,
     voiceActivation,
@@ -100,16 +93,19 @@ export default function MainLayout() {
     translateText,
     transcribeAudioFile,
   } = useVoice({
+    // Called when speech-to-text finishes a phrase
     onTranscript: async (text) => {
       const finalText = await translateText(text, translateTo);
       setInput(finalText);
     },
+    // Called for hands-free auto-submit
     onAutoSubmit: async (text) => {
       const finalText = await translateText(text, translateTo);
       if (finalText.trim()) sendMessage(finalText);
     },
   });
 
+  // Notification badge state (topbar bell)
   const [hasUnread, setHasUnread] = useState(false);
   const prevLoading = useRef(false);
 
@@ -124,7 +120,7 @@ export default function MainLayout() {
     prevLoading.current = isLoading;
   }, [isLoading, messages]);
 
-  // Auto-read latest assistant reply when generation finishes
+  // Auto-read latest assistant message when loading finishes
   const lastSpokenIndex = useRef(-1);
   useEffect(() => {
     if (!isLoading && autoRead && messages.length > 0) {
@@ -139,7 +135,7 @@ export default function MainLayout() {
     }
   }, [isLoading, autoRead, messages, speak]);
 
-  // Pick a different welcome text
+  // Pick a different random welcome text
   const pickNewWelcomeText = () => {
     let next = welcomeText;
     while (next === welcomeText) {
@@ -156,39 +152,45 @@ export default function MainLayout() {
     setInput("");
   };
 
-  // New Chat handler
+  // New Chat: reload the app (recents remain saved in localStorage)
   const handleNewChat = () => {
     window.location.reload();
   };
 
-  // True when no messages in active chat
-  const isWelcome = messages.length === 0;
+  // Clicking a recent chat fills the input with that prompt
+  const handleSelectRecent = (item) => {
+    setInput(item.prompt || item.title);
+    inputRef.current?.focus();
+  };
 
-  // Inside MainLayout()
+  // Theme state persisted in localStorage
   const [theme, setTheme] = useState(
     () => localStorage.getItem("safari-theme") || "amber",
   );
+
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("safari-theme", theme);
   }, [theme]);
 
+  // Welcome screen when no messages
+  const isWelcome = messages.length === 0;
+
   return (
     <div className="flex h-screen w-screen bg-[#030304] text-white overflow-hidden p-2">
       <div className="flex w-full h-full rounded-2xl overflow-hidden border border-orange-500/15 bg-[#070709] shadow-2xl">
-        {/* Sidebar with Settings opener */}
+        {/* Sidebar */}
         <Sidebar
           isOpen={isSidebarOpen}
           onToggle={toggleSidebar}
-          chats={chats}
-          activeChatId={activeChatId}
-          onSelectChat={selectChat}
+          recents={recents}
+          onSelectRecent={handleSelectRecent}
           onNewChat={handleNewChat}
           onOpenSettings={() => setIsSettingsOpen(true)}
         />
 
         <main className="flex-1 min-w-0 flex flex-col relative overflow-hidden bg-[#050507]">
-          {/* Moving deep-black + amber background */}
+          {/* Moving background gradient */}
           <div className="absolute inset-0 pointer-events-none animate-bg-gradient opacity-65" />
 
           <div className="relative z-10 flex-1 flex flex-col min-h-0">
@@ -202,10 +204,9 @@ export default function MainLayout() {
             />
 
             <div className="flex-1 flex flex-col items-center px-8 max-w-4xl mx-auto w-full overflow-y-auto main-scrollbar">
-              {/* Chat Messages */}
+              {/* Chat messages */}
               {!isWelcome && (
                 <div className="w-full space-y-4 py-6">
-                  {/* ================= CHAT MESSAGES ================= */}
                   {messages.map((m, i) => (
                     <div
                       key={i}
@@ -222,8 +223,7 @@ export default function MainLayout() {
                             type="button"
                             onClick={() => speak(m.content)}
                             title="Read aloud"
-                            className="p-1.5 rounded-lg hover:bg-[var(--accent-soft)]
-            text-[var(--accent-text)] shrink-0 transition"
+                            className="p-1.5 rounded-lg hover:bg-[var(--accent-soft)] text-[var(--accent-text)] shrink-0 transition"
                           >
                             <Volume2 className="w-4 h-4" />
                           </button>
@@ -233,7 +233,7 @@ export default function MainLayout() {
                   ))}
 
                   {isLoading && (
-                    <div className="flex items-center gap-2 text-xs text-amber-300/80">
+                    <div className="flex items-center gap-2 text-xs text-[var(--accent-text)]">
                       <Loader2 className="w-4 h-4 animate-spin" /> Thinking...
                     </div>
                   )}
@@ -252,13 +252,12 @@ export default function MainLayout() {
                 </div>
               )}
 
-              {/* Centered Welcome + Input Box */}
+              {/* Welcome + Input area */}
               <div
                 className={`w-full flex flex-col items-center transition-all duration-500 ${
                   isWelcome ? "my-auto" : "mt-auto pt-4 pb-4"
                 }`}
               >
-                {/* ================= WELCOME HERO (Larger Logo) ================= */}
                 {isWelcome && (
                   <div className="flex flex-col items-center text-center mb-8">
                     <img
@@ -272,7 +271,7 @@ export default function MainLayout() {
                   </div>
                 )}
 
-                {/* ================= PROMPT BOX ================= */}
+                {/* Prompt box */}
                 <div className="w-full rounded-2xl p-[1.5px] animate-border-gradient shadow-[0_0_25px_var(--accent-soft)]">
                   <form
                     onSubmit={handleSubmit}
@@ -293,7 +292,6 @@ export default function MainLayout() {
                     </div>
 
                     <div className="flex items-center justify-between">
-                      {/* Left buttons (Plus + Tools + Deep Think) */}
                       <div className="flex items-center gap-2">
                         <PlusMenu
                           onUploadFile={() => {}}
@@ -308,24 +306,19 @@ export default function MainLayout() {
 
                         <button
                           type="button"
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg
-            bg-[var(--accent-soft)] hover:opacity-80
-            text-xs text-[var(--accent-text)] transition"
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-soft)] hover:opacity-80 text-xs text-[var(--accent-text)] transition"
                         >
                           <Wrench className="w-3.5 h-3.5" /> Tools
                         </button>
 
                         <button
                           type="button"
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg
-            bg-[var(--accent-soft)] hover:opacity-80
-            text-xs text-[var(--accent-text)] transition"
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-soft)] hover:opacity-80 text-xs text-[var(--accent-text)] transition"
                         >
                           <Brain className="w-3.5 h-3.5" /> Deep Think
                         </button>
                       </div>
 
-                      {/* Right buttons (Mic + Send) */}
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
@@ -345,8 +338,7 @@ export default function MainLayout() {
                         <button
                           type="submit"
                           disabled={isLoading || !input.trim()}
-                          className="p-2 rounded-full bg-[var(--accent)] text-black
-            hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                          className="p-2 rounded-full bg-[var(--accent)] text-black hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition"
                         >
                           <ArrowUp className="w-4 h-4" />
                         </button>
@@ -355,16 +347,13 @@ export default function MainLayout() {
                   </form>
                 </div>
 
-                {/* Feature Cards */}
+                {/* Feature cards on welcome screen */}
                 {isWelcome && (
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full mt-6">
                     {tools.map(({ title, desc, icon: Icon }) => (
                       <div
                         key={title}
-                        className="group p-4 rounded-2xl bg-[var(--bg-surface)]
-                          border border-[var(--border-accent)]
-                          hover:border-[var(--accent)]
-                          transition cursor-pointer relative backdrop-blur-md"
+                        className="group p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-accent)] hover:border-[var(--accent)] transition cursor-pointer relative backdrop-blur-md"
                       >
                         <div className="flex items-center justify-between mb-6">
                           <div className="p-2 rounded-lg bg-[var(--accent-soft)]">

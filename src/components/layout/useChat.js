@@ -1,53 +1,35 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { chat } from "../lib/ai";
 
-const STORAGE_KEY = "safari-chats";
+// LocalStorage key for recent prompt summaries
+const RECENTS_KEY = "safari-recents";
+
+// Formats current date + time for the Recent Chats subtitle
+function getDateTimeLabel() {
+  const now = new Date();
+  const date = now.toLocaleDateString([], { month: "short", day: "numeric" });
+  const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  return `${date} · ${time}`;
+}
 
 export function useChat() {
-  // Load saved chats from localStorage
-  const [chats, setChats] = useState(() => {
+  // Current conversation messages (shown on screen)
+  const [messages, setMessages] = useState([]);
+
+  // Recent prompt summaries saved in localStorage
+  const [recents, setRecents] = useState(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      const saved = JSON.parse(localStorage.getItem(RECENTS_KEY));
       return Array.isArray(saved) ? saved : [];
     } catch {
       return [];
     }
   });
 
-  // ID of currently opened chat (null = Welcome screen)
-  const [activeChatId, setActiveChatId] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Save to localStorage whenever chats change
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
-  }, [chats]);
-
-  // Active chat object and messages
-  const activeChat = chats.find((c) => c.id === activeChatId) || null;
-  const messages = activeChat ? activeChat.messages : [];
-
-  // Start a fresh chat screen (old chat stays saved in Recent Chats)
-  const startNewChat = useCallback(() => {
-    setActiveChatId(null);
-    setError(null);
-    setIsLoading(false);
-  }, []);
-
-  // Load a chat from Recent Chats
-  const selectChat = useCallback((id) => {
-    setActiveChatId(id);
-    setError(null);
-  }, []);
-
-  // Delete a chat (optional future use)
-  const deleteChat = useCallback((id) => {
-    setChats((prev) => prev.filter((c) => c.id !== id));
-    setActiveChatId((prev) => (prev === id ? null : prev));
-  }, []);
-
-  // Send message and save chat automatically
+  // Send message + save prompt summary to Recent Chats
   const sendMessage = useCallback(
     async (content) => {
       const trimmed = content.trim();
@@ -55,48 +37,28 @@ export function useChat() {
 
       setError(null);
       const userMessage = { role: "user", content: trimmed };
+      const nextMessages = [...messages, userMessage];
+      setMessages(nextMessages);
 
-      let chatId = activeChatId;
-      let historyForApi;
+      // Save summary in Recents (title + date/time)
+      const recentItem = {
+        id: crypto.randomUUID(),
+        title: trimmed.slice(0, 34) + (trimmed.length > 34 ? "..." : ""),
+        time: getDateTimeLabel(),
+        prompt: trimmed,
+      };
 
-      if (!chatId) {
-        // Create a brand new chat entry
-        chatId = crypto.randomUUID();
-        const newChat = {
-          id: chatId,
-          title: trimmed.slice(0, 32) + (trimmed.length > 32 ? "..." : ""),
-          time: "Just now",
-          messages: [userMessage],
-        };
-        setChats((prev) => [newChat, ...prev]);
-        setActiveChatId(chatId);
-        historyForApi = [userMessage];
-      } else {
-        // Append to existing chat
-        const existing = chats.find((c) => c.id === chatId);
-        historyForApi = [...(existing?.messages || []), userMessage];
+      setRecents((prev) => {
+        const updated = [recentItem, ...prev].slice(0, 15);
+        localStorage.setItem(RECENTS_KEY, JSON.stringify(updated));
+        return updated;
+      });
 
-        setChats((prev) =>
-          prev.map((c) =>
-            c.id === chatId
-              ? { ...c, messages: [...c.messages, userMessage] }
-              : c,
-          ),
-        );
-      }
-
+      // Call AI
       setIsLoading(true);
       try {
-        const reply = await chat(historyForApi);
-        const assistantMessage = { role: "assistant", content: reply };
-
-        setChats((prev) =>
-          prev.map((c) =>
-            c.id === chatId
-              ? { ...c, messages: [...c.messages, assistantMessage] }
-              : c,
-          ),
-        );
+        const reply = await chat(nextMessages);
+        setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
       } catch (err) {
         console.error(err);
         setError(err.message || "Something went wrong.");
@@ -104,18 +66,14 @@ export function useChat() {
         setIsLoading(false);
       }
     },
-    [activeChatId, chats, isLoading],
+    [messages, isLoading]
   );
 
   return {
-    chats,
-    activeChatId,
     messages,
+    recents,
     isLoading,
     error,
     sendMessage,
-    startNewChat,
-    selectChat,
-    deleteChat,
   };
 }

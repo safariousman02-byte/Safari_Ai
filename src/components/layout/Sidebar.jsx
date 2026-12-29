@@ -43,9 +43,8 @@ const secondaryNav = [
 export default function Sidebar({
   isOpen,
   onToggle,
-  chats = [],
-  activeChatId,
-  onSelectChat,
+  recents = [],
+  onSelectRecent,
   onNewChat,
   onOpenSettings,
 }) {
@@ -168,8 +167,8 @@ export default function Sidebar({
             type="button"
             onClick={() => setOpenRecent((p) => !p)}
             className="flex items-center justify-between w-full px-2 py-1 mb-1
-              text-[10px] uppercase tracking-widest text-[var(--text-muted)]
-              hover:text-[var(--sidebar-accent)] transition"
+        text-[10px] uppercase tracking-widest text-[var(--text-muted)]
+        hover:text-[var(--sidebar-accent)] transition"
           >
             <span className="flex items-center gap-1.5">
               <History className="w-3.5 h-3.5 text-[var(--sidebar-accent)]" />
@@ -184,45 +183,28 @@ export default function Sidebar({
 
           {openRecent && (
             <div>
-              {chats.length === 0 ? (
+              {recents.length === 0 ? (
                 <p className="px-2 py-1.5 text-xs text-[var(--text-muted)] italic">
                   No recent chats
                 </p>
               ) : (
-                <>
-                  {/* Max height with inner scroll if many chats */}
-                  <div className="max-h-44 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
-                    {chats.map((chatItem) => (
-                      <button
-                        key={chatItem.id}
-                        type="button"
-                        onClick={() => onSelectChat(chatItem.id)}
-                        className={`w-full text-left px-2 py-1.5 rounded-lg group transition ${
-                          activeChatId === chatItem.id
-                            ? "bg-[var(--sidebar-active-bg)] border border-[var(--sidebar-active-border)]"
-                            : "hover:bg-[var(--sidebar-hover-bg)]"
-                        }`}
-                      >
-                        <p className="text-xs text-[var(--text-main)] truncate">
-                          {chatItem.title}
-                        </p>
-                        <p className="text-[10px] text-[var(--text-muted)] mt-0.5">
-                          {chatItem.time}
-                        </p>
-                      </button>
-                    ))}
-                  </div>
-
-                  <button
-                    type="button"
-                    className="mt-2 w-full flex items-center justify-between px-3 py-1.5 rounded-xl
-                      border border-[var(--sidebar-border)] bg-[var(--sidebar-active-bg)]
-                      hover:opacity-90 text-[11px] text-[var(--text-main)] transition"
-                  >
-                    <span>View all chats</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[var(--sidebar-accent)]" />
-                  </button>
-                </>
+                <div className="max-h-44 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
+                  {recents.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => onSelectRecent?.(item)}
+                      className="w-full text-left px-2 py-1.5 rounded-lg group transition hover:bg-[var(--sidebar-hover-bg)]"
+                    >
+                      <p className="text-xs text-[var(--text-main)] truncate">
+                        {item.title}
+                      </p>
+                      <p className="text-[10px] text-[var(--text-muted)] mt-0.5">
+                        {item.time}
+                      </p>
+                    </button>
+                  ))}
+                </div>
               )}
             </div>
           )}
