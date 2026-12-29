@@ -1,9 +1,24 @@
 import { useState } from "react";
 import {
-  Search, MessageSquarePlus, Image, Video, Code2, LayoutGrid,
-  FolderKanban, ArrowUpCircle, PanelLeftClose, ArrowRight, ChevronRight,
-  Compass, Library, Folder, CircleDot, Hexagon, Settings,
-  SlidersHorizontal, History,
+  Search,
+  MessageSquarePlus,
+  Image,
+  Video,
+  Code2,
+  LayoutGrid,
+  FolderKanban,
+  ArrowUpCircle,
+  PanelLeftClose,
+  ArrowRight,
+  ChevronRight,
+  Compass,
+  Library,
+  Folder,
+  CircleDot,
+  Hexagon,
+  Settings,
+  SlidersHorizontal,
+  History,
 } from "lucide-react";
 
 // Features dropdown items
@@ -26,8 +41,13 @@ const secondaryNav = [
 ];
 
 export default function Sidebar({
-  isOpen, onToggle, chats = [], activeChatId,
-  onSelectChat, onNewChat, onOpenSettings,
+  isOpen,
+  onToggle,
+  chats = [],
+  activeChatId,
+  onSelectChat,
+  onNewChat,
+  onOpenSettings,
 }) {
   // Dropdown toggle states
   const [openFeatures, setOpenFeatures] = useState(false);
@@ -42,12 +62,17 @@ export default function Sidebar({
     >
       {/* Scrollable inner wrapper for the entire sidebar */}
       <div className="w-64 h-full flex flex-col p-4 overflow-y-auto custom-scrollbar">
-        
         {/* ================= HEADER ================= */}
         <div className="flex items-center justify-between mb-4 shrink-0">
           <div className="flex items-center gap-2">
-            <img src="/Gemini_Generated_Image.png" alt="Safari Logo" className="w-7 h-7 object-contain" />
-            <span className="font-semibold text-[var(--text-main)] tracking-wide">Safari</span>
+            <img
+              src="/Gemini_Generated_Image.png"
+              alt="Safari Logo"
+              className="w-7 h-7 object-contain"
+            />
+            <span className="font-semibold text-[var(--text-main)] tracking-wide">
+              Safari
+            </span>
           </div>
           <div className="flex items-center gap-1">
             <button
@@ -178,8 +203,12 @@ export default function Sidebar({
                             : "hover:bg-[var(--sidebar-hover-bg)]"
                         }`}
                       >
-                        <p className="text-xs text-[var(--text-main)] truncate">{chatItem.title}</p>
-                        <p className="text-[10px] text-[var(--text-muted)] mt-0.5">{chatItem.time}</p>
+                        <p className="text-xs text-[var(--text-main)] truncate">
+                          {chatItem.title}
+                        </p>
+                        <p className="text-[10px] text-[var(--text-muted)] mt-0.5">
+                          {chatItem.time}
+                        </p>
                       </button>
                     ))}
                   </div>
@@ -205,12 +234,17 @@ export default function Sidebar({
           <div className="w-8 h-8 rounded-full bg-[var(--sidebar-hover-bg)] flex items-center justify-center mb-2">
             <ArrowUpCircle className="w-4 h-4 text-[var(--sidebar-accent)]" />
           </div>
-          <p className="text-xs font-semibold text-[var(--text-main)]">Upgrade to Pro</p>
+          <p className="text-xs font-semibold text-[var(--text-main)]">
+            Upgrade to Pro
+          </p>
           <p className="text-[10px] text-[var(--text-muted)] mt-1">
             Get more tools, faster AI and unlimited features
           </p>
           <p className="text-sm font-bold text-[var(--text-main)] mt-2">
-            $49 <span className="text-[10px] font-normal text-[var(--text-muted)]">/month</span>
+            $49{" "}
+            <span className="text-[10px] font-normal text-[var(--text-muted)]">
+              /month
+            </span>
           </p>
           <button
             type="button"
