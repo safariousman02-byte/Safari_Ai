@@ -40,6 +40,12 @@ const secondaryNav = [
   { name: "Settings", icon: Settings },
 ];
 
+const handleNewChatClick = () => {
+  // Close drawer on mobile only
+  if (window.innerWidth < 768) onToggle();
+  onNewChat();
+};
+
 export default function Sidebar({
   isOpen,
   onToggle,
@@ -55,9 +61,18 @@ export default function Sidebar({
   return (
     <aside
       style={{ backgroundImage: "var(--sidebar-bg)" }}
-      className={`h-full text-[var(--text-main)] transition-all duration-300 overflow-hidden shrink-0
-        border-r border-[var(--sidebar-border)]
-        ${isOpen ? "w-64" : "w-0 border-r-0"}`}
+      className={`
+    /* Mobile: fixed slide-over drawer with theme bg */
+    fixed inset-y-0 left-0 z-40
+    md:relative md:z-auto
+    h-full text-[var(--text-main)] transition-all duration-300 overflow-hidden shrink-0
+    border-r border-[var(--sidebar-border)]
+    ${
+      isOpen
+        ? "w-64 translate-x-0"
+        : "w-64 -translate-x-full md:w-0 md:translate-x-0 md:border-r-0"
+    }
+  `}
     >
       {/* Scrollable inner wrapper for the entire sidebar */}
       <div className="w-64 h-full flex flex-col p-4 overflow-y-auto custom-scrollbar">

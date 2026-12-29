@@ -3,6 +3,7 @@ import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
 import PlusMenu from "../ui/PlusMenu";
 import SettingsModal from "../ui/SettingsModal";
+import ToolCards from "../ui/ToolCards";
 import { useChat } from "../../hooks/useChat";
 import { useVoice } from "../../hooks/useVoice";
 import {
@@ -10,10 +11,6 @@ import {
   Wrench,
   Brain,
   ArrowUp,
-  ArrowUpRight,
-  Image,
-  Video,
-  Code2,
   Loader2,
   Mic,
   Volume2,
@@ -26,25 +23,6 @@ const welcomeTexts = [
   "What's on your mind?",
   "Bring your ideas to life.",
   "Ready to explore?",
-];
-
-// Bottom feature cards shown on the welcome screen
-const tools = [
-  {
-    title: "Image Generator",
-    desc: "Turn ideas into stunning visuals in seconds.",
-    icon: Image,
-  },
-  {
-    title: "Video Generator",
-    desc: "Create cinematic videos from simple prompts.",
-    icon: Video,
-  },
-  {
-    title: "Dev Assistant",
-    desc: "Accelerate development with intelligent assistance.",
-    icon: Code2,
-  },
 ];
 
 export default function MainLayout() {
@@ -60,6 +38,9 @@ export default function MainLayout() {
   const [welcomeText, setWelcomeText] = useState(
     () => welcomeTexts[Math.floor(Math.random() * welcomeTexts.length)],
   );
+
+  // Active tool mode: "chat" | "image" | "video" | "dev"
+  const [activeTool, setActiveTool] = useState("chat");
 
   // Chat state: messages + saved recent prompts
   const { messages, recents, isLoading, error, sendMessage } = useChat();
@@ -101,7 +82,7 @@ export default function MainLayout() {
     // Called for hands-free auto-submit
     onAutoSubmit: async (text) => {
       const finalText = await translateText(text, translateTo);
-      if (finalText.trim()) sendMessage(finalText);
+      if (finalText.trim()) sendMessage(finalText, activeTool);
     },
   });
 
@@ -127,6 +108,7 @@ export default function MainLayout() {
       const last = messages[messages.length - 1];
       if (
         last.role === "assistant" &&
+        typeof last.content === "string" &&
         messages.length - 1 !== lastSpokenIndex.current
       ) {
         lastSpokenIndex.current = messages.length - 1;
@@ -144,11 +126,11 @@ export default function MainLayout() {
     setWelcomeText(next);
   };
 
-  // Submit prompt
+  // Submit prompt using the active tool mode
   const handleSubmit = (e) => {
     e?.preventDefault();
     if (!input.trim() || isLoading) return;
-    sendMessage(input);
+    sendMessage(input, activeTool);
     setInput("");
   };
 
@@ -157,9 +139,17 @@ export default function MainLayout() {
     window.location.reload();
   };
 
+  // When clicking a tool card, set mode and focus input
+  const handleSelectTool = (mode) => {
+    setActiveTool(mode);
+    inputRef.current?.focus();
+  };
+
   // Clicking a recent chat fills the input with that prompt
   const handleSelectRecent = (item) => {
     setInput(item.prompt || item.title);
+    // Optional: restore the tool mode used for that prompt
+    if (item.mode) setActiveTool(item.mode);
     inputRef.current?.focus();
   };
 
@@ -216,19 +206,28 @@ export default function MainLayout() {
                           : "bg-[var(--bg-surface)] border border-[var(--border-accent)] text-[var(--text-main)]"
                       }`}
                     >
-                      <div className="flex items-start justify-between gap-3">
-                        <p>{m.content}</p>
-                        {m.role === "assistant" && (
-                          <button
-                            type="button"
-                            onClick={() => speak(m.content)}
-                            title="Read aloud"
-                            className="p-1.5 rounded-lg hover:bg-[var(--accent-soft)] text-[var(--accent-text)] shrink-0 transition"
-                          >
-                            <Volume2 className="w-4 h-4" />
-                          </button>
-                        )}
-                      </div>
+                      {/* If image message, render image */}
+                      {m.type === "image" ? (
+                        <img
+                          src={m.content}
+                          alt="Generated"
+                          className="rounded-xl max-w-sm w-full"
+                        />
+                      ) : (
+                        <div className="flex items-start justify-between gap-3">
+                          <p className="whitespace-pre-wrap">{m.content}</p>
+                          {m.role === "assistant" && (
+                            <button
+                              type="button"
+                              onClick={() => speak(m.content)}
+                              title="Read aloud"
+                              className="p-1.5 rounded-lg hover:bg-[var(--accent-soft)] text-[var(--accent-text)] shrink-0 transition"
+                            >
+                              <Volume2 className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   ))}
 
@@ -268,6 +267,22 @@ export default function MainLayout() {
                     <h1 className="text-3xl md:text-5xl font-bold text-[var(--text-main)] tracking-tight">
                       {welcomeText}
                     </h1>
+                  </div>
+                )}
+
+                {/* Active tool indicator */}
+                {activeTool !== "chat" && (
+                  <div className="w-full mb-2 flex items-center justify-between text-xs text-[var(--accent-text)]">
+                    <span className="px-2.5 py-1 rounded-md bg-[var(--accent-soft)] capitalize">
+                      Mode: {activeTool}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTool("chat")}
+                      className="underline hover:opacity-80"
+                    >
+                      Switch to Chat
+                    </button>
                   </div>
                 )}
 
@@ -347,30 +362,8 @@ export default function MainLayout() {
                   </form>
                 </div>
 
-                {/* Feature cards on welcome screen */}
-                {isWelcome && (
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full mt-6">
-                    {tools.map(({ title, desc, icon: Icon }) => (
-                      <div
-                        key={title}
-                        className="group p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-accent)] hover:border-[var(--accent)] transition cursor-pointer relative backdrop-blur-md"
-                      >
-                        <div className="flex items-center justify-between mb-6">
-                          <div className="p-2 rounded-lg bg-[var(--accent-soft)]">
-                            <Icon className="w-4 h-4 text-[var(--accent-text)]" />
-                          </div>
-                          <ArrowUpRight className="w-4 h-4 text-[var(--accent-text)] opacity-70 group-hover:opacity-100 transition" />
-                        </div>
-                        <h3 className="text-sm font-semibold text-[var(--text-main)] mb-1">
-                          {title}
-                        </h3>
-                        <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                          {desc}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                {/* Feature cards on welcome screen (ToolCards already has grid) */}
+                {isWelcome && <ToolCards onSelectTool={handleSelectTool} />}
               </div>
             </div>
           </div>
